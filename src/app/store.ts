@@ -1,12 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer from '../features/auth/authSlice';
-import restaurantsReducer from '../features/restaurants/restaurantsSlice';
+import recipesReducer from '../features/recipes/recipesSlice';
 import favouritesReducer from '../features/favourites/favouritesSlice';
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
-    restaurants: restaurantsReducer,
+    recipes: recipesReducer,
     favourites: favouritesReducer,
   },
 });
