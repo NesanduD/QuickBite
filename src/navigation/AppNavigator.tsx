@@ -6,17 +6,13 @@ import { Feather } from '@expo/vector-icons';
 import { useAppSelector } from '../app/hooks';
 import { AuthStackParamList, LoginScreen } from '../features/auth/LoginScreen';
 import { RegisterScreen } from '../features/auth/RegisterScreen';
-import {
-  ExploreStackParamList,
-  RestaurantListScreen,
-} from '../features/restaurants/RestaurantListScreen';
-import { RestaurantDetailScreen } from '../features/restaurants/RestaurantDetailScreen';
+import { HomeScreen, HomeStackParamList } from '../features/recipes/HomeScreen';
+import { RecipeDetailsScreen } from '../features/recipes/RecipeDetailsScreen';
 import { FavouritesScreen, MainTabParamList } from '../features/favourites/FavouritesScreen';
-import { ProfileScreen } from '../features/auth/ProfileScreen';
 import { colors } from '../theme/tokens';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
-const ExploreStack = createNativeStackNavigator<ExploreStackParamList>();
+const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function AuthNavigator() {
@@ -28,17 +24,17 @@ function AuthNavigator() {
   );
 }
 
-function ExploreNavigator() {
+function HomeNavigator() {
   return (
-    <ExploreStack.Navigator screenOptions={{ headerShown: false }}>
-      <ExploreStack.Screen name="RestaurantList" component={RestaurantListScreen} />
-      <ExploreStack.Screen name="RestaurantDetail" component={RestaurantDetailScreen} />
-    </ExploreStack.Navigator>
+    <HomeStack.Navigator screenOptions={{ headerShown: false }}>
+      <HomeStack.Screen name="HomeFeed" component={HomeScreen} />
+      <HomeStack.Screen name="RecipeDetails" component={RecipeDetailsScreen} />
+    </HomeStack.Navigator>
   );
 }
 
 function MainTabsNavigator() {
-  const favouriteCount = useAppSelector(state => state.favourites.ids.length);
+  const favouriteCount = useAppSelector(state => state.favourites.items.length);
 
   return (
     <Tab.Navigator
@@ -58,21 +54,14 @@ function MainTabsNavigator() {
           fontWeight: '600',
         },
         tabBarIcon: ({ color, size }) => {
-          let iconName: React.ComponentProps<typeof Feather>['name'] = 'compass';
-          if (route.name === 'ExploreTab') {
-            iconName = 'compass';
-          } else if (route.name === 'FavouritesTab') {
-            iconName = 'heart';
-          } else if (route.name === 'ProfileTab') {
-            iconName = 'user';
-          }
+          const iconName = route.name === 'HomeTab' ? 'home' : 'heart';
           return <Feather name={iconName} size={size} color={color} />;
         },
       })}>
       <Tab.Screen
-        name="ExploreTab"
-        component={ExploreNavigator}
-        options={{ tabBarLabel: 'Explore' }}
+        name="HomeTab"
+        component={HomeNavigator}
+        options={{ tabBarLabel: 'Home' }}
       />
       <Tab.Screen
         name="FavouritesTab"
@@ -87,11 +76,6 @@ function MainTabsNavigator() {
             fontWeight: '700',
           },
         }}
-      />
-      <Tab.Screen
-        name="ProfileTab"
-        component={ProfileScreen}
-        options={{ tabBarLabel: 'Profile' }}
       />
     </Tab.Navigator>
   );

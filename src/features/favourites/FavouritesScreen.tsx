@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { CompositeNavigationProp, NavigatorScreenParams } from '@react-navigation/native';
@@ -6,19 +6,18 @@ import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { toggleFavourite } from './favouritesSlice';
-import { ExploreStackParamList } from '../restaurants/RestaurantListScreen';
-import { RestaurantCard } from '../../components/RestaurantCard';
+import { HomeStackParamList } from '../recipes/HomeScreen';
+import { RecipeCard } from '../recipes/components/RecipeCard';
 import { colors, radius, spacing } from '../../theme/tokens';
 
 export type MainTabParamList = {
-  ExploreTab: NavigatorScreenParams<ExploreStackParamList>;
+  HomeTab: NavigatorScreenParams<HomeStackParamList>;
   FavouritesTab: undefined;
-  ProfileTab: undefined;
 };
 
 type FavouritesNavProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'FavouritesTab'>,
-  NativeStackNavigationProp<ExploreStackParamList>
+  NativeStackNavigationProp<HomeStackParamList>
 >;
 
 interface Props {
@@ -27,55 +26,48 @@ interface Props {
 
 export function FavouritesScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
-  const restaurants = useAppSelector(state => state.restaurants.items);
-  const favouriteIds = useAppSelector(state => state.favourites.ids);
-
-  const favouriteRestaurants = useMemo(
-    () => restaurants.filter(r => favouriteIds.includes(r.id)),
-    [restaurants, favouriteIds],
-  );
+  const favouriteRecipes = useAppSelector(state => state.favourites.items);
 
   return (
     <View style={styles.container}>
       <View style={styles.topBar}>
-        <Text style={styles.title}>Saved Favourites</Text>
-        <Text style={styles.countBadge}>{favouriteRestaurants.length} saved</Text>
+        <Text style={styles.title}>Saved Recipes</Text>
+        <Text style={styles.countBadge}>{favouriteRecipes.length} saved</Text>
       </View>
 
       <FlatList
-        data={favouriteRestaurants}
-        keyExtractor={item => item.id}
+        data={favouriteRecipes}
+        keyExtractor={item => String(item.id)}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <View style={styles.emptyIconCircle}>
-              <Feather name="heart" size={32} color={colors.primary} />
+              <Feather name="heart" size={30} color={colors.primary} />
             </View>
-            <Text style={styles.emptyTitle}>No favourites yet</Text>
+            <Text style={styles.emptyTitle}>No saved recipes yet</Text>
             <Text style={styles.emptySubtitle}>
-              Tap the heart icon on any restaurant card to save it here across app restarts.
+              Tap the heart icon on any recipe to keep it saved across app restarts.
             </Text>
             <Pressable
-              style={styles.exploreBtn}
-              onPress={() => navigation.navigate('ExploreTab', { screen: 'RestaurantList' })}
-            >
-              <Text style={styles.exploreBtnText}>Browse Restaurants</Text>
+              style={styles.browseBtn}
+              onPress={() => navigation.navigate('HomeTab', { screen: 'HomeFeed' })}>
+              <Text style={styles.browseBtnText}>Browse Recipes</Text>
             </Pressable>
           </View>
         }
         renderItem={({ item }) => (
-          <RestaurantCard
-            restaurant={item}
+          <RecipeCard
+            recipe={item}
             isFavourite
             onPress={() =>
-              navigation.navigate('ExploreTab', {
-                screen: 'RestaurantDetail',
-                params: { restaurantId: item.id },
+              navigation.navigate('HomeTab', {
+                screen: 'RecipeDetails',
+                params: { recipeId: item.id },
               })
             }
             onToggleFavourite={() => {
-              void dispatch(toggleFavourite(item.id));
+              void dispatch(toggleFavourite(item));
             }}
           />
         )}
@@ -96,9 +88,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xl,
     paddingBottom: spacing.md,
+    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -121,7 +116,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.xxl * 1.5,
+    paddingVertical: spacing.xxl,
   },
   emptyIconCircle: {
     width: 72,
@@ -145,13 +140,15 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginBottom: spacing.xl,
   },
-  exploreBtn: {
+  browseBtn: {
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
+    minHeight: 48,
     borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  exploreBtnText: {
+  browseBtnText: {
     color: colors.white,
     fontSize: 15,
     fontWeight: '700',
