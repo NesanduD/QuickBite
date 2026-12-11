@@ -4,6 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { CompositeNavigationProp, NavigatorScreenParams } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { toggleFavourite } from './favouritesSlice';
 import { HomeStackParamList } from '../recipes/HomeScreen';
@@ -29,7 +30,7 @@ export function FavouritesScreen({ navigation }: Props) {
   const favouriteRecipes = useAppSelector(state => state.favourites.items);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.topBar}>
         <Text style={styles.title}>Saved Recipes</Text>
         <Text style={styles.countBadge}>{favouriteRecipes.length} saved</Text>
@@ -72,7 +73,7 @@ export function FavouritesScreen({ navigation }: Props) {
           />
         )}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -86,7 +87,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.md,
     paddingBottom: spacing.md,
     backgroundColor: colors.surface,
     borderBottomWidth: 1,

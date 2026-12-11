@@ -26,7 +26,7 @@ export function AnimatedFavouriteButton({
   const activeProgress = useSharedValue(isFavourite ? 1 : 0);
 
   useEffect(() => {
-    activeProgress.value = withTiming(isFavourite ? 1 : 0, { duration: 180 });
+    activeProgress.set(withTiming(isFavourite ? 1 : 0, { duration: 180 }));
   }, [isFavourite, activeProgress]);
 
   const animatedBadgeStyle = useAnimatedStyle(() => {
@@ -43,9 +43,11 @@ export function AnimatedFavouriteButton({
   });
 
   const handlePress = () => {
-    scale.value = withSequence(
-      withSpring(1.3, { damping: 8, stiffness: 320 }),
-      withSpring(1, { damping: 12, stiffness: 240 }),
+    scale.set(
+      withSequence(
+        withSpring(1.3, { damping: 8, stiffness: 320 }),
+        withSpring(1, { damping: 12, stiffness: 240 }),
+      ),
     );
     onToggle();
   };

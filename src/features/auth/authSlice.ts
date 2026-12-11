@@ -45,7 +45,11 @@ export const registerUser = createAsyncThunk('auth/register', async (payload: Re
 });
 
 export const logoutUser = createAsyncThunk('auth/logout', async () => {
-  await secureStorage.clearSession();
+  try {
+    await secureStorage.clearSession();
+  } catch {
+    // Ensure Redux session clears even if native storage deletion fails
+  }
 });
 
 const authSlice = createSlice({
@@ -95,6 +99,10 @@ const authSlice = createSlice({
         state.error = action.error.message || 'Registration failed';
       })
       .addCase(logoutUser.fulfilled, state => {
+        state.token = null;
+        state.user = null;
+      })
+      .addCase(logoutUser.rejected, state => {
         state.token = null;
         state.user = null;
       });

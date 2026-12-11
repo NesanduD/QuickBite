@@ -35,16 +35,28 @@ export const secureStorage = {
   },
 
   async getSession(): Promise<{ token: string | null; user: AuthUser | null }> {
-    const token = await getItem(TOKEN_KEY);
-    const userRaw = await getItem(USER_KEY);
-    return {
-      token,
-      user: userRaw ? (JSON.parse(userRaw) as AuthUser) : null,
-    };
+    try {
+      const token = await getItem(TOKEN_KEY);
+      const userRaw = await getItem(USER_KEY);
+      if (!token) {
+        return { token: null, user: null };
+      }
+      if (!userRaw) {
+        return { token, user: null };
+      }
+      const parsed: unknown = JSON.parse(userRaw);
+      if (typeof parsed !== 'object' || parsed === null || !('username' in parsed)) {
+        await this.clearSession();
+        return { token: null, user: null };
+      }
+      return { token, user: parsed as AuthUser };
+    } catch {
+      await this.clearSession();
+      return { token: null, user: null };
+    }
   },
 
   async clearSession() {
-    await deleteItem(TOKEN_KEY);
-    await deleteItem(USER_KEY);
+    await Promise.allSettled([deleteItem(TOKEN_KEY), deleteItem(USER_KEY)]);
   },
 };

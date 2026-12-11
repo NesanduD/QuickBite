@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Feather } from '@expo/vector-icons';
@@ -51,110 +52,112 @@ export function LoginScreen({ navigation }: Props) {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.brandBadge}>
-          <Feather name="zap" size={28} color={colors.white} />
-        </View>
-        <Text style={styles.title}>QuickBite</Text>
-        <Text style={styles.subtitle}>
-          Fast, scannable recipes built for busy cooks. Sign in to continue.
-        </Text>
-
-        {registrationSuccess ? (
-          <View style={styles.successBanner}>
-            <Feather name="check-circle" size={16} color={colors.success} />
-            <Text style={styles.successBannerText}>{registrationSuccess}</Text>
+    <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <View style={styles.brandBadge}>
+            <Feather name="zap" size={28} color={colors.white} />
           </View>
-        ) : null}
+          <Text style={styles.title}>QuickBite</Text>
+          <Text style={styles.subtitle}>
+            Fast, scannable recipes built for busy cooks. Sign in to continue.
+          </Text>
 
-        {error ? <Text style={styles.bannerError}>{error}</Text> : null}
-
-        <Text style={styles.label}>Username</Text>
-        <Controller
-          control={control}
-          name="username"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <View style={[styles.inputWrapper, errors.username && styles.inputError]}>
-              <Feather name="user" size={18} color={colors.textMuted} />
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. emilys"
-                placeholderTextColor={colors.textMuted}
-                autoCapitalize="none"
-                onBlur={onBlur}
-                onChangeText={onChange}
-                value={value}
-              />
+          {registrationSuccess ? (
+            <View style={styles.successBanner}>
+              <Feather name="check-circle" size={16} color={colors.success} />
+              <Text style={styles.successBannerText}>{registrationSuccess}</Text>
             </View>
-          )}
-        />
-        {errors.username ? <Text style={styles.errorText}>{errors.username.message}</Text> : null}
+          ) : null}
 
-        <Text style={styles.label}>Password</Text>
-        <Controller
-          control={control}
-          name="password"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <View style={[styles.inputWrapper, errors.password && styles.inputError]}>
-              <Feather name="lock" size={18} color={colors.textMuted} />
-              <TextInput
-                style={styles.input}
-                placeholder="Min 6 characters"
-                placeholderTextColor={colors.textMuted}
-                secureTextEntry={secureEntry}
-                onBlur={onBlur}
-                onChangeText={onChange}
-                value={value}
-              />
-              <Pressable
-                style={styles.iconTouch}
-                onPress={() => setSecureEntry(prev => !prev)}
-                hitSlop={8}>
-                <Feather
-                  name={secureEntry ? 'eye-off' : 'eye'}
-                  size={18}
-                  color={colors.textSecondary}
+          {error ? <Text style={styles.bannerError}>{error}</Text> : null}
+
+          <Text style={styles.label}>Username</Text>
+          <Controller
+            control={control}
+            name="username"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <View style={[styles.inputWrapper, errors.username && styles.inputError]}>
+                <Feather name="user" size={18} color={colors.textMuted} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g. emilys"
+                  placeholderTextColor={colors.textMuted}
+                  autoCapitalize="none"
+                  onBlur={onBlur}
+                  onChangeText={onChange}
+                  value={value}
                 />
-              </Pressable>
-            </View>
-          )}
-        />
-        {errors.password ? <Text style={styles.errorText}>{errors.password.message}</Text> : null}
+              </View>
+            )}
+          />
+          {errors.username ? <Text style={styles.errorText}>{errors.username.message}</Text> : null}
 
-        <Pressable
-          style={[styles.primaryBtn, loading && styles.disabledBtn]}
-          onPress={() => {
-            void handleSubmit(onSubmit)();
-          }}
-          disabled={loading}>
-          {loading ? (
-            <ActivityIndicator color={colors.white} />
-          ) : (
-            <Text style={styles.primaryBtnText}>Sign In</Text>
-          )}
-        </Pressable>
+          <Text style={styles.label}>Password</Text>
+          <Controller
+            control={control}
+            name="password"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <View style={[styles.inputWrapper, errors.password && styles.inputError]}>
+                <Feather name="lock" size={18} color={colors.textMuted} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Min 6 characters"
+                  placeholderTextColor={colors.textMuted}
+                  secureTextEntry={secureEntry}
+                  onBlur={onBlur}
+                  onChangeText={onChange}
+                  value={value}
+                />
+                <Pressable
+                  style={styles.iconTouch}
+                  onPress={() => setSecureEntry(prev => !prev)}
+                  hitSlop={8}>
+                  <Feather
+                    name={secureEntry ? 'eye-off' : 'eye'}
+                    size={18}
+                    color={colors.textSecondary}
+                  />
+                </Pressable>
+              </View>
+            )}
+          />
+          {errors.password ? <Text style={styles.errorText}>{errors.password.message}</Text> : null}
 
-        <Pressable style={styles.demoBtn} onPress={fillDemoAccount}>
-          <Feather name="key" size={15} color={colors.primaryDark} />
-          <Text style={styles.demoBtnText}>Use DummyJSON Demo Account (emilys)</Text>
-        </Pressable>
-
-        <View style={styles.footerRow}>
-          <Text style={styles.footerText}>New to QuickBite? </Text>
           <Pressable
-            style={styles.linkTouch}
+            style={[styles.primaryBtn, loading && styles.disabledBtn]}
             onPress={() => {
-              dispatch(clearAuthMessages());
-              navigation.navigate('Register');
-            }}>
-            <Text style={styles.linkText}>Create an account</Text>
+              void handleSubmit(onSubmit)();
+            }}
+            disabled={loading}>
+            {loading ? (
+              <ActivityIndicator color={colors.white} />
+            ) : (
+              <Text style={styles.primaryBtnText}>Sign In</Text>
+            )}
           </Pressable>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+
+          <Pressable style={styles.demoBtn} onPress={fillDemoAccount}>
+            <Feather name="key" size={15} color={colors.primaryDark} />
+            <Text style={styles.demoBtnText}>Use DummyJSON Demo Account (emilys)</Text>
+          </Pressable>
+
+          <View style={styles.footerRow}>
+            <Text style={styles.footerText}>New to QuickBite? </Text>
+            <Pressable
+              style={styles.linkTouch}
+              onPress={() => {
+                dispatch(clearAuthMessages());
+                navigation.navigate('Register');
+              }}>
+              <Text style={styles.linkText}>Create an account</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 

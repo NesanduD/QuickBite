@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { fetchRecipeById } from './recipesSlice';
 import { toggleFavourite } from '../favourites/favouritesSlice';
@@ -21,6 +22,7 @@ type Props = NativeStackScreenProps<HomeStackParamList, 'RecipeDetails'>;
 
 export function RecipeDetailsScreen({ route, navigation }: Props) {
   const { recipeId } = route.params;
+  const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
   const { selectedRecipe, selectedStatus, selectedError } = useAppSelector(state => state.recipes);
   const favouriteItems = useAppSelector(state => state.favourites.items);
@@ -34,16 +36,16 @@ export function RecipeDetailsScreen({ route, navigation }: Props) {
 
   if (selectedStatus === 'loading' && !recipe) {
     return (
-      <View style={styles.centered}>
+      <SafeAreaView style={styles.centered}>
         <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.helperText}>Fetching recipe details...</Text>
-      </View>
+      </SafeAreaView>
     );
   }
 
   if (selectedStatus === 'error' && !recipe) {
     return (
-      <View style={styles.centered}>
+      <SafeAreaView style={styles.centered}>
         <Feather name="alert-circle" size={36} color={colors.danger} />
         <Text style={styles.errorTitle}>Failed to load recipe</Text>
         <Text style={styles.helperText}>{selectedError ?? 'Please try again.'}</Text>
@@ -59,7 +61,7 @@ export function RecipeDetailsScreen({ route, navigation }: Props) {
             <Text style={styles.primaryBtnText}>Retry</Text>
           </Pressable>
         </View>
-      </View>
+      </SafeAreaView>
     );
   }
 
@@ -75,14 +77,14 @@ export function RecipeDetailsScreen({ route, navigation }: Props) {
         <Image source={{ uri: recipe.image }} style={styles.heroImage} resizeMode="cover" />
 
         <Pressable
-          style={styles.backOverlay}
+          style={[styles.backOverlay, { top: insets.top + spacing.sm }]}
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
           accessibilityLabel="Go back">
           <Feather name="arrow-left" size={20} color={colors.textPrimary} />
         </Pressable>
 
-        <View style={styles.favOverlay}>
+        <View style={[styles.favOverlay, { top: insets.top + spacing.sm }]}>
           <AnimatedFavouriteButton
             isFavourite={isFavourite}
             onToggle={() => {

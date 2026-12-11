@@ -16,14 +16,10 @@ export const hydrateFavourites = createAsyncThunk('favourites/hydrate', async ()
 
 export const toggleFavourite = createAsyncThunk(
   'favourites/toggle',
-  async (recipe: Recipe, { getState }) => {
+  async (_recipe: Recipe, { getState }) => {
     const state = getState() as { favourites: FavouritesState };
-    const exists = state.favourites.items.some(item => item.id === recipe.id);
-    const updated = exists
-      ? state.favourites.items.filter(item => item.id !== recipe.id)
-      : [recipe, ...state.favourites.items];
-    await favouritesStorage.saveRecipes(updated);
-    return updated;
+    await favouritesStorage.saveRecipes(state.favourites.items);
+    return state.favourites.items;
   },
 );
 
@@ -46,8 +42,12 @@ const favouritesSlice = createSlice({
       .addCase(hydrateFavourites.fulfilled, (state, action) => {
         state.items = action.payload;
       })
-      .addCase(toggleFavourite.fulfilled, (state, action) => {
-        state.items = action.payload;
+      .addCase(toggleFavourite.pending, (state, action) => {
+        const recipe = action.meta.arg;
+        const exists = state.items.some(item => item.id === recipe.id);
+        state.items = exists
+          ? state.items.filter(item => item.id !== recipe.id)
+          : [recipe, ...state.items];
       });
   },
 });

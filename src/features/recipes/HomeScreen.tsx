@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { fetchRecipes } from './recipesSlice';
 import { toggleFavourite } from '../favourites/favouritesSlice';
@@ -71,16 +72,16 @@ export function HomeScreen({ navigation }: Props) {
 
   if (status === 'loading' && items.length === 0) {
     return (
-      <View style={styles.centered}>
+      <SafeAreaView style={styles.centered} edges={['top']}>
         <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.stateSubtitle}>Loading quick recipes...</Text>
-      </View>
+      </SafeAreaView>
     );
   }
 
   if (status === 'error' && items.length === 0) {
     return (
-      <View style={styles.centered}>
+      <SafeAreaView style={styles.centered} edges={['top']}>
         <Feather name="wifi-off" size={36} color={colors.danger} />
         <Text style={styles.stateTitle}>Couldn&apos;t load recipes</Text>
         <Text style={styles.stateSubtitle}>{error ?? 'Please check your connection.'}</Text>
@@ -91,12 +92,12 @@ export function HomeScreen({ navigation }: Props) {
           }}>
           <Text style={styles.retryBtnText}>Retry</Text>
         </Pressable>
-      </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <View style={styles.headerTextBlock}>
           <Text style={styles.greeting}>Hi, {user?.firstName ?? 'Chef'}</Text>
@@ -161,7 +162,7 @@ export function HomeScreen({ navigation }: Props) {
           />
         )}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -175,7 +176,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.md,
     paddingBottom: spacing.md,
     backgroundColor: colors.surface,
     borderBottomWidth: 1,

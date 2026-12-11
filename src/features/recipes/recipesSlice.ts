@@ -71,6 +71,7 @@ const recipesSlice = createSlice({
       .addCase(fetchRecipes.fulfilled, (state, action) => {
         const { skip, isRefresh } = action.meta.arg;
         const incoming = action.payload.recipes;
+        const nextSkip = action.payload.skip + action.payload.limit;
 
         if (isRefresh || skip === 0) {
           state.items = deduplicateRecipes([], incoming);
@@ -79,8 +80,8 @@ const recipesSlice = createSlice({
         }
 
         state.total = action.payload.total;
-        state.skip = state.items.length;
-        state.hasMore = state.items.length < action.payload.total && incoming.length > 0;
+        state.skip = nextSkip;
+        state.hasMore = nextSkip < action.payload.total && incoming.length > 0;
         state.status = 'idle';
       })
       .addCase(fetchRecipes.rejected, (state, action) => {
