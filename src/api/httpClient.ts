@@ -1,12 +1,15 @@
 import axios from 'axios';
 import { secureStorage } from '../storage/secureStorage';
 
-export const apiClient = axios.create({
-  baseURL: 'https://www.themealdb.com/api/json/v1/1',
-  timeout: 8000,
+export const httpClient = axios.create({
+  baseURL: 'https://dummyjson.com',
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
 });
 
-apiClient.interceptors.request.use(async config => {
+httpClient.interceptors.request.use(async config => {
   const { token } = await secureStorage.getSession();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

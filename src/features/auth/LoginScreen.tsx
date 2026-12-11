@@ -11,20 +11,13 @@ import {
   View,
 } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Feather } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { loginUser } from './authSlice';
+import { clearAuthMessages, loginUser } from './authSlice';
+import { LoginFormData, loginSchema } from './validation';
 import { colors, radius, spacing } from '../../theme/tokens';
-
-const loginSchema = z.object({
-  email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-});
-
-type LoginFormData = z.infer<typeof loginSchema>;
 
 export type AuthStackParamList = {
   Login: undefined;
@@ -35,20 +28,26 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 export function LoginScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
-  const { loading, error } = useAppSelector(state => state.auth);
+  const { loading, error, registrationSuccess } = useAppSelector(state => state.auth);
   const [secureEntry, setSecureEntry] = useState(true);
 
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { username: '', password: '' },
   });
 
   const onSubmit = (data: LoginFormData) => {
-    dispatch(loginUser(data));
+    void dispatch(loginUser(data));
+  };
+
+  const fillDemoAccount = () => {
+    setValue('username', 'emilys', { shouldValidate: true });
+    setValue('password', 'emilyspass', { shouldValidate: true });
   };
 
   return (
@@ -57,26 +56,34 @@ export function LoginScreen({ navigation }: Props) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.brandBadge}>
-          <Feather name="shopping-bag" size={28} color={colors.white} />
+          <Feather name="zap" size={28} color={colors.white} />
         </View>
-        <Text style={styles.title}>Welcome to QuickBite</Text>
-        <Text style={styles.subtitle}>Sign in to explore local restaurants and track favourites.</Text>
+        <Text style={styles.title}>QuickBite</Text>
+        <Text style={styles.subtitle}>
+          Fast, scannable recipes built for busy cooks. Sign in to continue.
+        </Text>
+
+        {registrationSuccess ? (
+          <View style={styles.successBanner}>
+            <Feather name="check-circle" size={16} color={colors.success} />
+            <Text style={styles.successBannerText}>{registrationSuccess}</Text>
+          </View>
+        ) : null}
 
         {error ? <Text style={styles.bannerError}>{error}</Text> : null}
 
-        <Text style={styles.label}>Email</Text>
+        <Text style={styles.label}>Username</Text>
         <Controller
           control={control}
-          name="email"
+          name="username"
           render={({ field: { onChange, onBlur, value } }) => (
-            <View style={[styles.inputWrapper, errors.email && styles.inputError]}>
-              <Feather name="mail" size={18} color={colors.textMuted} />
+            <View style={[styles.inputWrapper, errors.username && styles.inputError]}>
+              <Feather name="user" size={18} color={colors.textMuted} />
               <TextInput
                 style={styles.input}
-                placeholder="you@example.com"
+                placeholder="e.g. emilys"
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
-                keyboardType="email-address"
                 onBlur={onBlur}
                 onChangeText={onChange}
                 value={value}
@@ -84,7 +91,7 @@ export function LoginScreen({ navigation }: Props) {
             </View>
           )}
         />
-        {errors.email ? <Text style={styles.errorText}>{errors.email.message}</Text> : null}
+        {errors.username ? <Text style={styles.errorText}>{errors.username.message}</Text> : null}
 
         <Text style={styles.label}>Password</Text>
         <Controller
@@ -102,7 +109,10 @@ export function LoginScreen({ navigation }: Props) {
                 onChangeText={onChange}
                 value={value}
               />
-              <Pressable onPress={() => setSecureEntry(prev => !prev)} hitSlop={8}>
+              <Pressable
+                style={styles.iconTouch}
+                onPress={() => setSecureEntry(prev => !prev)}
+                hitSlop={8}>
                 <Feather
                   name={secureEntry ? 'eye-off' : 'eye'}
                   size={18}
@@ -127,9 +137,19 @@ export function LoginScreen({ navigation }: Props) {
           )}
         </Pressable>
 
+        <Pressable style={styles.demoBtn} onPress={fillDemoAccount}>
+          <Feather name="key" size={15} color={colors.primaryDark} />
+          <Text style={styles.demoBtnText}>Use DummyJSON Demo Account (emilys)</Text>
+        </Pressable>
+
         <View style={styles.footerRow}>
           <Text style={styles.footerText}>New to QuickBite? </Text>
-          <Pressable onPress={() => navigation.navigate('Register')}>
+          <Pressable
+            style={styles.linkTouch}
+            onPress={() => {
+              dispatch(clearAuthMessages());
+              navigation.navigate('Register');
+            }}>
             <Text style={styles.linkText}>Create an account</Text>
           </Pressable>
         </View>
@@ -165,8 +185,23 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginBottom: spacing.xl,
   },
+  successBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.successLight,
+    padding: spacing.md,
+    borderRadius: radius.sm,
+    marginBottom: spacing.md,
+  },
+  successBannerText: {
+    color: colors.success,
+    fontSize: 13,
+    fontWeight: '600',
+    flex: 1,
+  },
   bannerError: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.dangerLight,
     color: colors.danger,
     padding: spacing.md,
     borderRadius: radius.sm,
@@ -199,6 +234,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.textPrimary,
   },
+  iconTouch: {
+    minWidth: 48,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -spacing.md,
+  },
   errorText: {
     color: colors.danger,
     fontSize: 12,
@@ -206,7 +248,7 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     backgroundColor: colors.primary,
-    height: 52,
+    minHeight: 52,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -220,14 +262,35 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
+  demoBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    minHeight: 48,
+    borderRadius: radius.md,
+    backgroundColor: colors.primaryLight,
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.md,
+  },
+  demoBtnText: {
+    color: colors.primaryDark,
+    fontSize: 13,
+    fontWeight: '700',
+  },
   footerRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
   },
   footerText: {
     color: colors.textSecondary,
     fontSize: 14,
+  },
+  linkTouch: {
+    minHeight: 48,
+    justifyContent: 'center',
   },
   linkText: {
     color: colors.primary,

@@ -9,8 +9,11 @@ export const colors = {
   textMuted: '#9A9FA5',
   border: '#EFEFEF',
   success: '#16A34A',
+  successLight: '#DCFCE7',
+  warning: '#D97706',
+  warningLight: '#FEF3C7',
   danger: '#DC2626',
-  star: '#F59E0B',
+  dangerLight: '#FEE2E2',
   white: '#FFFFFF',
 };
 

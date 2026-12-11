@@ -1,18 +1,15 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { secureStorage } from '../../storage/secureStorage';
-
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-}
+import { authApi } from './authApi';
+import { AuthUser, LoginPayload, RegisterPayload } from './types';
 
 interface AuthState {
-  user: User | null;
+  user: AuthUser | null;
   token: string | null;
   isHydrated: boolean;
   loading: boolean;
   error: string | null;
+  registrationSuccess: string | null;
 }
 
 const initialState: AuthState = {
@@ -21,46 +18,31 @@ const initialState: AuthState = {
   isHydrated: false,
   loading: false,
   error: null,
+  registrationSuccess: null,
 };
 
 export const hydrateAuth = createAsyncThunk('auth/hydrate', async () => {
   return await secureStorage.getSession();
 });
 
-export const loginUser = createAsyncThunk(
-  'auth/login',
-  async (payload: { email: string; password: string }) => {
-    await new Promise<void>(resolve => setTimeout(resolve, 600));
-    const name = payload.email.split('@')[0] || 'Foodie';
-    const session = {
-      token: `qb_jwt_${Date.now()}`,
-      user: {
-        id: 'usr_101',
-        name: name.charAt(0).toUpperCase() + name.slice(1),
-        email: payload.email.trim().toLowerCase(),
-      },
-    };
-    await secureStorage.saveSession(session.token, session.user);
-    return session;
-  },
-);
+export const loginUser = createAsyncThunk('auth/login', async (payload: LoginPayload) => {
+  const data = await authApi.login(payload);
+  const user: AuthUser = {
+    id: data.id,
+    firstName: data.firstName,
+    lastName: data.lastName,
+    username: data.username,
+    email: data.email,
+    image: data.image,
+  };
+  await secureStorage.saveSession(data.accessToken, user);
+  return { token: data.accessToken, user };
+});
 
-export const registerUser = createAsyncThunk(
-  'auth/register',
-  async (payload: { name: string; email: string; password: string }) => {
-    await new Promise<void>(resolve => setTimeout(resolve, 600));
-    const session = {
-      token: `qb_jwt_${Date.now()}`,
-      user: {
-        id: `usr_${Date.now()}`,
-        name: payload.name.trim(),
-        email: payload.email.trim().toLowerCase(),
-      },
-    };
-    await secureStorage.saveSession(session.token, session.user);
-    return session;
-  },
-);
+export const registerUser = createAsyncThunk('auth/register', async (payload: RegisterPayload) => {
+  const created = await authApi.register(payload);
+  return `Account "${created.username}" created! Sign in below.`;
+});
 
 export const logoutUser = createAsyncThunk('auth/logout', async () => {
   await secureStorage.clearSession();
@@ -70,8 +52,9 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    clearAuthError(state) {
+    clearAuthMessages(state) {
       state.error = null;
+      state.registrationSuccess = null;
     },
   },
   extraReducers: builder => {
@@ -92,6 +75,7 @@ const authSlice = createSlice({
         state.loading = false;
         state.token = action.payload.token;
         state.user = action.payload.user;
+        state.registrationSuccess = null;
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
@@ -100,11 +84,11 @@ const authSlice = createSlice({
       .addCase(registerUser.pending, state => {
         state.loading = true;
         state.error = null;
+        state.registrationSuccess = null;
       })
       .addCase(registerUser.fulfilled, (state, action) => {
         state.loading = false;
-        state.token = action.payload.token;
-        state.user = action.payload.user;
+        state.registrationSuccess = action.payload;
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
@@ -117,5 +101,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearAuthError } = authSlice.actions;
+export const { clearAuthMessages } = authSlice.actions;
 export default authSlice.reducer;
