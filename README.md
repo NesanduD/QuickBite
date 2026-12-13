@@ -69,12 +69,29 @@ __tests__/
 
 ## Screenshots
 
-Add screenshots from your device before final submission:
+### 1. Login Screen
 
-- `docs/screenshots/login.png` — Login screen with Zod validation and demo fill
-- `docs/screenshots/home-feed.png` — Home screen with "Hi, [Name]", scannable recipe cards, and infinite scroll
-- `docs/screenshots/details.png` — Recipe details screen with stats grid, ingredients, and steps
-- `docs/screenshots/favourites.png` — Favourites tab persisted across app restart
+Displays the login interface with Zod validation and demo account functionality.
+
+![Login Screen](docs/screenshots/login.png)
+
+### 2. Home Feed
+
+Displays the recipe feed with scannable recipe cards, difficulty badges, cooking times, and infinite scrolling.
+
+![Home Feed](docs/screenshots/home-feed.png)
+
+### 3. Recipe Details
+
+Displays recipe information, including total time, servings, calories, difficulty, ingredients, and cooking instructions.
+
+![Recipe Details](docs/screenshots/details.png)
+
+### 4. Favourites
+
+Displays saved recipes and demonstrates persistence across application restarts.
+
+![Favourites](docs/screenshots/favourites.png)
 
 ## AI Usage Log
 
