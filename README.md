@@ -17,27 +17,27 @@ QuickBite is a cross-platform mobile recipe discovery application built with **R
 - **Bonus Animation:** `AnimatedFavouriteButton` uses `react-native-reanimated` (`withSequence`, `withSpring`, `interpolateColor`) for spring scale and color transitions on both Home cards and the Details screen.
 
 ## Setup & Running Locally
+
 1. **Install dependencies:**
    ```bash
    npm install
+   ```
+2. **Start the Expo development server:**
+   ```bash
+   npx expo start
+   ```
+3. **Run on a device or emulator:** Scan the QR code with Expo Go (Android / iOS), or press `a`, `i`, or `w` in the terminal.
 
-Start the Expo development server:
+   Use the **Use DummyJSON Demo Account (emilys)** button on the Login screen, or register a new simulated account.
+4. **Run the TypeScript check and Jest unit tests:**
+   ```bash
+   npx tsc --noEmit
+   npm test
+   ```
 
-Bash
-npx expo start
-Run on device or emulator:
+## Architecture & Folder Structure
 
-Scan the QR code with Expo Go (Android / iOS), or press a / i / w in the terminal.
-
-Use the Use DummyJSON Demo Account (emilys) button on the Login screen or register a new simulated account.
-
-Run TypeScript check & Jest unit tests:
-
-Bash
-npx tsc --noEmit
-npm test
-Architecture & Folder Structure
-Plaintext
+```text
 src/
 ├── api/
 │   └── httpClient.ts                 # Shared Axios instance with bearer token interceptor
@@ -59,23 +59,42 @@ __tests__/
 ├── validation.test.ts                # Auth Zod schema tests
 ├── deduplicate.test.ts               # Infinite scroll ID deduplication tests
 └── favouritesSlice.test.ts           # Favourites reducer & hydration tests
-Key Technical Decisions
-DummyJSON Recipes API vs. TheMealDB: DummyJSON natively supports limit and skip pagination parameters, returns total for accurate end-of-list detection, provides prepTimeMinutes, cookTimeMinutes, difficulty, caloriesPerServing, ingredients[], and instructions[], and shares the same host as the authentication API.
+```
 
-Redux Toolkit (createAsyncThunk) vs. RTK Query: Explicit thunks and slice reducers provide transparent control over loading, loadingMore, and refreshing states alongside custom Map-based ID deduplication.
+## Key Technical Decisions
 
-Storage Separation (expo-secure-store vs. AsyncStorage): Sensitive authentication tokens are isolated in encrypted device storage (expo-secure-store), whereas non-sensitive favourite recipe objects are persisted in AsyncStorage for fast offline rendering.
+- **DummyJSON Recipes API vs. TheMealDB:** DummyJSON natively supports `limit` and `skip` pagination parameters, returns `total` for accurate end-of-list detection, provides recipe preparation and cooking data, and shares the same host as the authentication API.
+- **Redux Toolkit (`createAsyncThunk`) vs. RTK Query:** Explicit thunks and slice reducers provide transparent control over loading, `loadingMore`, and refreshing states alongside custom `Map`-based ID deduplication.
+- **Storage Separation (`expo-secure-store` vs. `AsyncStorage`):** Sensitive authentication tokens are isolated in encrypted device storage (`expo-secure-store`), whereas non-sensitive favourite recipe objects are persisted in AsyncStorage for fast offline rendering.
 
-Screenshots
+## Screenshots
+
 Add screenshots from your device before final submission:
 
-docs/screenshots/login.png — Login screen with Zod validation & demo fill
+- `docs/screenshots/login.png` — Login screen with Zod validation and demo fill
+- `docs/screenshots/home-feed.png` — Home screen with "Hi, [Name]", scannable recipe cards, and infinite scroll
+- `docs/screenshots/details.png` — Recipe details screen with stats grid, ingredients, and steps
+- `docs/screenshots/favourites.png` — Favourites tab persisted across app restart
 
-docs/screenshots/home-feed.png — Home screen with "Hi, [Name]", scannable recipe cards & infinite scroll
+## AI Usage Log
 
-docs/screenshots/details.png — Recipe details screen with stats grid, ingredients & steps
+AI tools (Gemini) were used during development as a coding pair-programmer for:
 
-docs/screenshots/favourites.png — Favourites tab persisted across app restart
+1. Scaffolding TypeScript interfaces, Redux Toolkit slices (`authSlice`, `recipesSlice`, `favouritesSlice`), and Zod validation schemas.
+2. Designing the `react-native-reanimated` spring scale and color-interpolation micro-interaction (`AnimatedFavouriteButton`).
+3. Writing initial Jest unit test cases for Zod validation, pagination deduplication, and Redux reducer logic.
 
+### Refactors & Corrections Made to AI Output
 
----
+1. **Domain & API Realignment (TheMealDB Restaurants → DummyJSON Recipes + Infinite Scroll):**
+   - *Initial AI drift:* During project migration to Expo, an AI suggestion scaffolded a restaurant-browsing model backed by TheMealDB without pagination.
+   - *Manual correction:* Refactored the data layer and UI back to the project specification using `https://dummyjson.com/recipes` with `limit=10` and `skip` pagination, `Map<number, Recipe>` ID deduplication in `src/features/recipes/utils/deduplicate.ts`, and `GET /recipes/{id}` fetching in `RecipeDetailsScreen`.
+2. **Cross-Platform Secure Storage Compatibility (`src/storage/secureStorage.ts`):**
+   - *Issue:* `expo-secure-store` threw `ExpoSecureStore.default.setValueWithKeyAsync is not a function` when previewing on Expo Web because `SecureStore` is native-only.
+   - *Fix:* Added a `Platform.OS === 'web'` fallback to `window.localStorage` while preserving native encrypted `SecureStore` on Android and iOS.
+3. **React Hook Form + React Native `Pressable` TypeScript Mismatch:**
+   - *Issue:* Passing `handleSubmit(onSubmit)` directly to `Pressable`'s `onPress` caused a `ts(2322)` signature conflict between `BaseSyntheticEvent` and `GestureResponderEvent`.
+   - *Fix:* Wrapped `void handleSubmit(onSubmit)()` inside an explicit `onPress` arrow function on both `LoginScreen` and `RegisterScreen`.
+4. **Typed Nested Navigation Params (`MainTabParamList`):**
+   - *Issue:* Navigating from `FavouritesScreen` to `HomeTab -> RecipeDetails` failed type checking (`ts(2345)`) when `HomeTab` was typed as `undefined`.
+   - *Fix:* Typed `HomeTab: NavigatorScreenParams<HomeStackParamList>` so nested `{ screen: 'RecipeDetails', params: { recipeId } }` calls are strictly type-checked.
